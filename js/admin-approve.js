@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8000';
+const API_URL = 'https://questup-backend.vercel.app';
 
 document.addEventListener('DOMContentLoaded', () => {
     checkAuth();
