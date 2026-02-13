@@ -7,11 +7,29 @@
   <title>Sample Room - QuestUp</title>
   <link rel="stylesheet" href="../css/teacher-dashboard.css" />
   <link rel="icon" href="../assests/favicon-32x32.png">
+  <!-- jsPDF for exporting questions -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 </head>
 
 <body>
-  <!-- BACK -->
-  <a href="./create-room.html" class="back-btn">← BACK</a>
+  <!-- TOP NAV -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <a href="./create-room.html" class="back-btn">← BACK</a>
+    <button id="closeRoomBtn" style="
+      background: #dc3545; 
+      color: white; 
+      border: none; 
+      padding: 10px 20px; 
+      border-radius: 8px; 
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+      font-size: 14px;
+    " onmouseover="this.style.background='#c82333'" onmouseout="this.style.background='#dc3545'">
+      Close Session & PDF
+    </button>
+  </div>
 
   <!-- TITLE -->
   <div class="room-title">
@@ -21,6 +39,12 @@
 
   <!-- STATS -->
   <div class="stats">
+    <div class="stat-card">
+      <div class="stat-title">Students</div>
+      <div class="stat-value" id="studentCount">0</div>
+      <div class="stat-emoji">👥</div>
+    </div>
+
     <div class="stat-card">
       <div class="stat-title">Total Questions</div>
       <div class="stat-value">0</div>
@@ -83,7 +107,6 @@
     </p>
   </div>
   <script src="../js/config.js"></script>
-  <script src="../js/api-utils.js"></script>
   <script src="../js/teacher-dashboard.js"></script>
 </body>
 

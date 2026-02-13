@@ -1,3 +1,4 @@
+let currentQuestions = [];
 document.addEventListener('DOMContentLoaded', async () => {
 
     const token = localStorage.getItem('teacherToken');
@@ -30,6 +31,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         copyBtn.textContent = 'Copied!';
         setTimeout(() => copyBtn.textContent = originalText, 2000);
     });
+
+    const closeBtn = document.getElementById('closeRoomBtn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => closeRoomAndExport(roomId, token));
+    }
 });
 
 async function loadRoomDetails(roomId, token) {
@@ -43,6 +49,10 @@ async function loadRoomDetails(roomId, token) {
             document.querySelector('.room-title h1').textContent = data.title;
             document.querySelector('.session-id strong').textContent = data.room_code;
             document.querySelector('.room-code').textContent = data.room_code;
+            const studentCountElem = document.getElementById('studentCount');
+            if (studentCountElem) {
+                studentCountElem.textContent = data.participant_count || 0;
+            }
         }
     } catch (error) {
         console.error('Error loading room:', error);
@@ -61,6 +71,19 @@ async function loadQuestions(roomId, token) {
 
             updateStats(questions);
             renderQuestionsList(questions, roomId, token);
+            currentQuestions = questions; // Store for PDF export
+
+            // Also refresh room details to get updated student count (if unique names are used)
+            const roomRes = await fetch(`${API_BASE_URL}/rooms/${roomId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const roomData = await roomRes.json();
+            if (roomRes.ok) {
+                const studentCountElem = document.getElementById('studentCount');
+                if (studentCountElem) {
+                    studentCountElem.textContent = roomData.participant_count || 0;
+                }
+            }
         }
     } catch (error) {
         console.error('Error loading questions:', error);
@@ -74,7 +97,13 @@ function updateStats(questions) {
     const pending = total - answered;
 
     const statValues = document.querySelectorAll('.stat-value');
-    if (statValues.length >= 3) {
+    if (statValues.length >= 4) {
+        // [0] is Students (updated in loadRoomDetails/loadQuestions)
+        statValues[1].textContent = total;
+        statValues[2].textContent = pending;
+        statValues[3].textContent = answered;
+    } else if (statValues.length === 3) {
+        // Fallback for old layout
         statValues[0].textContent = total;
         statValues[1].textContent = pending;
         statValues[2].textContent = answered;
@@ -176,6 +205,75 @@ function escapeHtml(text) {
 
 function countVotes(q) {
     return q.votes || 0;
+}
+
+async function closeRoomAndExport(roomId, token) {
+    if (!confirm('Are you sure you want to CLOSE this session? Students will no longer be able to post questions, and a PDF report will be generated.')) {
+        return;
+    }
+
+    try {
+        // 1. Close the room on the backend
+        const response = await fetch(`${API_BASE_URL}/rooms/${roomId}/close`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to close room');
+        }
+
+        // 2. Generate PDF
+        generatePDF();
+
+        alert('Session closed successfully. PDF report is downloading.');
+
+        // 3. Optional: Redirect back to creation page or update UI
+        window.location.href = './create-room.html';
+
+    } catch (error) {
+        console.error('Error closing room:', error);
+        alert('Failed to close room. Please try again.');
+    }
+}
+
+function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const roomTitle = document.querySelector('.room-title h1').textContent;
+    const roomCode = document.querySelector('.room-code').textContent;
+    const date = new Date().toLocaleString();
+
+    // Add Header
+    doc.setFontSize(22);
+    doc.text('QuestUp Session Report', 20, 20);
+
+    doc.setFontSize(14);
+    doc.text(`Room: ${roomTitle}`, 20, 35);
+    doc.text(`Code: ${roomCode}`, 20, 45);
+    doc.text(`Generated on: ${date}`, 20, 55);
+
+    // Prepare table data
+    const tableData = currentQuestions.map((q, index) => [
+        index + 1,
+        q.title,
+        q.student_name || 'Anonymous',
+        q.votes || 0,
+        q.is_solved ? 'Solved' : 'Pending'
+    ]);
+
+    // Add Table
+    doc.autoTable({
+        startY: 65,
+        head: [['#', 'Question', 'Student', 'Votes', 'Status']],
+        body: tableData,
+        theme: 'striped',
+        headStyles: { fillStyle: [65, 105, 225] }, // Royal Blue
+    });
+
+    // Save the PDF
+    doc.save(`QuestUp_Report_${roomCode}_${new Date().getTime()}.pdf`);
 }
 
 

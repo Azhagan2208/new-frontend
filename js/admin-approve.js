@@ -173,6 +173,8 @@ function renderHistory(history) {
 
     history.forEach(req => {
         const tr = document.createElement('tr');
+        tr.className = 'clickable-row';
+        tr.onclick = () => fetchTeacherRooms(req.id, req.name);
         tr.innerHTML = `
             <td>
                 <div style="font-weight: 500;">${req.name}</div>
@@ -187,6 +189,104 @@ function renderHistory(history) {
         `;
         tbody.appendChild(tr);
     });
+}
+
+async function fetchTeacherRooms(teacherId, teacherName) {
+    const secret = getSecret();
+    if (!secret) return;
+
+    document.getElementById('modalTitle').textContent = `Rooms for ${teacherName}`;
+    document.getElementById('roomsModal').style.display = 'flex';
+    document.getElementById('roomsTableBody').innerHTML = '<tr><td colspan="4" style="text-align: center;">Loading...</td></tr>';
+    document.getElementById('roomsTable').style.display = 'table';
+    document.getElementById('roomsEmptyState').style.display = 'none';
+
+    try {
+        const response = await fetch(`${API_URL}/auth/admin/teachers/${teacherId}/rooms`, {
+            headers: {
+                'x-admin-secret': secret
+            }
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            renderRooms(data.rooms);
+        } else {
+            showToast('Failed to fetch rooms', 'error');
+        }
+    } catch (error) {
+        console.error('Fetch rooms error:', error);
+        showToast('Error fetching rooms', 'error');
+    }
+}
+
+function renderRooms(rooms) {
+    const tbody = document.getElementById('roomsTableBody');
+    const table = document.getElementById('roomsTable');
+    const emptyState = document.getElementById('roomsEmptyState');
+
+    tbody.innerHTML = '';
+
+    if (!rooms || rooms.length === 0) {
+        table.style.display = 'none';
+        emptyState.style.display = 'block';
+        return;
+    }
+
+    table.style.display = 'table';
+    emptyState.style.display = 'none';
+
+    rooms.forEach(room => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${room.title}</td>
+            <td><code>${room.room_code}</code></td>
+            <td>${room.question_count}</td>
+            <td>
+                <button class="btn-download" onclick="downloadRoomQuestions(${room.id}, '${room.room_code}')">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function closeRoomsModal() {
+    document.getElementById('roomsModal').style.display = 'none';
+}
+
+async function downloadRoomQuestions(roomId, roomCode) {
+    const secret = getSecret();
+    if (!secret) return;
+
+    try {
+        const response = await fetch(`${API_URL}/auth/admin/rooms/${roomId}/questions/download`, {
+            headers: {
+                'x-admin-secret': secret
+            }
+        });
+
+        if (!response.ok) {
+            showToast('Failed to download PDF', 'error');
+            return;
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `room_${roomCode}_questions.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+
+        showToast('PDF Downloaded', 'success');
+    } catch (error) {
+        console.error('Download error:', error);
+        showToast('Error downloading questions', 'error');
+    }
 }
 
 async function approveRequest(id, email) {

@@ -5,6 +5,12 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = './join-room.html';
         return;
     }
+    const roomTitle = localStorage.getItem('studentRoomTitle') || 'Active Session';
+    const sessionTitleElement = document.querySelector('.session-info h3');
+    if (sessionTitleElement) {
+        sessionTitleElement.textContent = roomTitle;
+    }
+
     const sessionInfoElement = document.querySelector('.session-info p');
     if (sessionInfoElement) {
         sessionInfoElement.textContent = `Room: ${roomCode}`;
@@ -15,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
         exitLink.addEventListener('click', () => {
             localStorage.removeItem('studentRoomId');
             localStorage.removeItem('studentRoomCode');
+            localStorage.removeItem('studentRoomTitle');
         });
     }
     setInterval(loadQuestions, 5000);

@@ -120,6 +120,109 @@
 
     <div id="toast" class="toast"></div>
 
+    <!-- Rooms Modal -->
+    <div id="roomsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Teacher's Rooms</h2>
+                <button class="close-btn" onclick="closeRoomsModal()">&times;</button>
+            </div>
+            <div class="rooms-list-container">
+                <table class="requests-table" id="roomsTable">
+                    <thead>
+                        <tr>
+                            <th>Room Title</th>
+                            <th>Code</th>
+                            <th>Questions</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roomsTableBody">
+                        <!-- Rooms will be populated here -->
+                    </tbody>
+                </table>
+                <div id="roomsEmptyState" class="empty-state" style="display: none;">
+                    <p>No rooms found for this teacher.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .clickable-row {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .clickable-row:hover {
+            background: #f8fafc !important;
+        }
+
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 2.5rem;
+            margin: auto;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e5e7eb;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .close-btn:hover {
+            color: #1e293b;
+        }
+
+        .btn-download {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-download:hover {
+            background: #4f46e5;
+        }
+    </style>
+
     <script src="../js/admin-approve.js"></script>
 </body>
 

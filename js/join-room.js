@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     localStorage.setItem('studentRoomId', data.room.id);
                     localStorage.setItem('studentRoomCode', data.room.room_code);
+                    localStorage.setItem('studentRoomTitle', data.room.title);
                     window.location.href = './post-doubt.html';
 
                 } else {
